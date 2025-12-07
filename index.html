@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<title>💵 Reklamı İzlə və Qazan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family: Arial; text-align:center; padding:30px; background:#f0f2f5; }
+h2 { font-size:28px; }
+#balance { font-size:36px; margin:20px 0; }
+#adBtn { font-size:24px; padding:15px 30px; background:#4caf50; color:#fff; border:none; border-radius:12px; cursor:pointer; margin-bottom:20px; }
+#adBtn:active { transform:scale(0.95); }
+#adFrame { width:320px; height:180px; display:none; margin:auto; border:2px solid #ccc; border-radius:12px; }
+</style>
+</head>
+<body>
+
+<h2>💵 Reklamı İzlə və Qazan</h2>
+<div id="balance">Balance: 0 coin</div>
+<button id="adBtn">💵 Reklamı İzlə və Qazan</button>
+<iframe id="adFrame" src="" frameborder="0"></iframe>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const balanceEl = document.getElementById('balance');
+const adBtn = document.getElementById('adBtn');
+const adFrame = document.getElementById('adFrame');
+let balance = parseInt(localStorage.getItem('adGameBalance') || '0');
+
+function updateBalance() {
+  balanceEl.innerText = 'Balance: ' + balance + ' coin';
+  localStorage.setItem('adGameBalance', balance);
+}
+updateBalance();
+
+adBtn.onclick = async () => {
+  adFrame.src = 'https://menotag.com/your-ad-link'; // Buraya Menotag reklam linkini qoy
+  adFrame.style.display = 'block';
+
+  setTimeout(async () => {
+    adFrame.style.display = 'none';
+    balance += 10;
+    updateBalance();
+
+    alert('10 coin qazandınız!');
+
+    if(balance >= 500000) {
+      try {
+        const resp = await fetch('https://your-server.com/claim', {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify({ user_id: Telegram.WebApp.initDataUnsafe.user.id })
+        });
+        const data = await resp.json();
+        alert('Təbriklər! 10 TON server tərəfindən göndərildi ✅');
+      } catch(e) {
+        alert('Xəta baş verdi, sonra yenidən yoxlayın');
+      }
+      balance = 0;
+      updateBalance();
+    }
+  }, 5000);
+};
+</script>
+</body>
+</html>
